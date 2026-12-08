@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ebe7fb">
+  <title>Review Lottery</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="model.js" defer></script>
+  <script src="art.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <div class="brand"><span data-art="cabinet"></span>Review Lottery</div>
+  <div class="tools"><button id="sound" aria-label="効果音をオンにする" aria-pressed="false" title="効果音をオンにする"><span data-icon="mute"></span></button><button id="help"><span data-icon="help"></span>遊び方</button></div>
+</div></header>
+<main>
+  <div class="intro"><div><h1 lang="en">Review Lottery<span class="title-star" aria-hidden="true">✦</span></h1>
+  <p>リールを回して、あなたの論文の査読結果を見届けよう。</p></div></div>
+  <div class="layout">
+    <section class="machine" aria-label="査読スロットマシン">
+      <div class="marquee"><span class="wing" aria-hidden="true"></span><span class="spark" data-art="spark"></span><h2 id="machine-name" aria-label="Review Lottery">Review Lottery</h2><span class="spark" data-art="spark"></span><span class="wing right" aria-hidden="true"></span></div>
+      <div class="housing">
+        <div class="instrument"><span class="venue-tag" id="venue-tag">SODA</span><span class="instrument-line"></span><span class="lamp" id="lamp"></span><span id="lamp-text">STANDBY</span></div>
+        <div class="reviewers" id="reviewers" aria-hidden="true"></div>
+        <div class="window">
+          <div id="reels"></div><i class="pointer left"></i><i class="pointer right"></i>
+          <div id="announcement" aria-hidden="true" hidden>
+            <span id="announcement-art" class="event-art"></span>
+            <strong id="announcement-title" lang="en"></strong>
+            <span id="announcement-detail"></span>
+          </div>
+        </div>
+        <div class="readout" role="status" aria-live="polite"><span class="screen-mark" aria-hidden="true">▸</span><div><strong id="readout-title">READY TO REVIEW</strong><p id="readout-sub">スタートを押して査読を始めよう</p></div></div>
+        <button id="advance" class="primary"><span data-icon="play"></span><span id="action-text">査読スタート</span></button>
+      </div>
+      <div class="base" aria-hidden="true"><i></i><span></span><i></i></div>
+    </section>
+    <aside>
+      <section class="card settings"><h2><span class="tile purple" data-icon="settings"></span>プレイ設定</h2>
+        <fieldset><legend>プレイモード</legend><div class="segments"><button data-mode="random" aria-pressed="true"><span data-icon="dice"></span>ランダム</button><button data-mode="demo" aria-pressed="false"><span data-icon="film"></span>デモプレイ</button></div></fieldset>
+        <fieldset id="conferences"><legend>国際会議</legend><div class="venues"><button data-venue="SODA" aria-pressed="true"><span class="radio-dot"></span>SODA</button><button data-venue="AAAI" aria-pressed="false"><span class="radio-dot"></span>AAAI</button></div></fieldset>
+        <div id="demo-field" hidden><label for="demo">再現する論文</label><select id="demo"></select><p id="paper-title"></p></div>
+        <p id="venue-note"></p>
+      </section>
+      <section class="card progress"><h2><span class="tile mint" data-icon="route"></span>査読の進行</h2><ol id="stages"></ol></section>
+    </aside>
+  </div>
+  <section class="card journal"><div class="log-head"><h2><span class="tile sand" data-icon="log"></span>査読ログ</h2><span id="log-count">0 件</span></div><ol id="log"></ol><p id="empty-log">査読を始めると、スコアと判定がここに記録されます。</p></section>
+</main>
+<dialog id="guide"><div class="dialog-head"><h2>遊び方</h2><button id="close" aria-label="閉じる">×</button></div>
+  <p>会議を選んで「査読スタート」を押します。各リールが査読者ひとりを表します。絵柄が回転し、止まったリールから順に点数と評価が表示されます。</p>
+  <p>ボタンで次の段階へ進みます。反論（Rebuttal）後の点数は多くが据え置きです。変わるときは通常 1 点ですが、まれに 2 点以上、上下することもあります。AAAI では最初の 2 人の評価で Phase 1 を通過すると、追加の査読者が参加します。AAAI で採択されると Oral か Poster が決まり、高い評価を得た論文には Outstanding Paper Award の可能性もあります。</p>
+  <p>「デモプレイ」では 4 本の論文の経過を再現できます。設定を切り替えると、新しいプレイが始まります。</p>
+  <h3>抽選モデルについて</h3><p>ランダムの点数には、論文に共通する評価と査読者ごとのばらつきがあります。SODA の分布と採否は、仕様にある 2027 年のスコア例を目安にしています。AAAI は反論で点数が変わりやすく、9 点はまれで、10 点はさらにまれです。反論後の平均が 5.7 点で採択確率は約半分です。確率はゲーム用の推定値です。</p>
+  <p class="sources">参考資料　<a href="https://aaai.org/conference/aaai/aaai-27/review-process/" target="_blank" rel="noreferrer">AAAI-27 査読手順</a> · <a href="https://www.reddit.com/r/MachineLearning/comments/1y90cix/aaai_2027_decisions_d/" target="_blank" rel="noreferrer">AAAI-27 査読体験談</a> · <a href="https://aaai.org/about-aaai/aaai-awards/aaai-conference-paper-awards-and-recognition/" target="_blank" rel="noreferrer">AAAI 論文賞</a></p>
+</dialog>
+</body></html>

@@ -47,7 +47,7 @@ h1{font-size:clamp(1.95rem,3.75vw,2.85rem);font-weight:900;letter-spacing:.025em
 .reel:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#59466624,transparent 18% 82%,#59466624)}
 .symbol,.moving-face{display:flex;align-items:center;justify-content:center}
 .symbol{flex-direction:column;height:var(--reel-height);gap:10px;padding:10px 3px}
-.symbol-art{display:flex;align-items:center;justify-content:center;height:84px;width:90px}
+.symbol-art{display:flex;align-items:center;justify-content:center;height:84px;width:90px;max-width:100%}
 .symbol-art svg,.moving-face svg{height:80px;width:84px;max-width:88%;filter:drop-shadow(2px 3px 0 #41344e22)}
 .score-label{display:flex;align-items:baseline;justify-content:center;gap:.3em;font:800 clamp(.8rem,1.3vw,1.07rem)/1.15 var(--mono);letter-spacing:-.04em}
 .score-label b{font-weight:inherit}
@@ -97,9 +97,9 @@ legend,#demo-field label{font-size:.8rem;font-weight:750;margin:0 0 7px;padding:
 .segments button{border:1px solid transparent;background:transparent;color:#686271;white-space:nowrap}
 .segments button[aria-pressed=true]{border-color:#79658f;background:#ede4fb;color:#4c3869;box-shadow:0 1px 1px #b4a8c1}
 .segments svg{width:15px;height:15px}
-.venues button{border:1px solid #ccc5d0;background:#fff;min-height:34px;font:800 .92rem var(--mono)}
+.venues button{padding-inline:2px;gap:4px;border:1px solid #ccc5d0;background:#fff;min-height:34px;font:800 .92rem var(--mono)}
 .venues button[aria-pressed=true]{border:1.5px solid #7b5da1;background:#f6f0ff;color:#644586}
-.radio-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid #afa9b1}
+.radio-dot{flex-shrink:0;width:12px;height:12px;border-radius:50%;border:1.5px solid #afa9b1}
 [aria-pressed=true] .radio-dot{border-color:#805da4;background:#805da4;box-shadow:inset 0 0 0 2px #fff}
 .segments button:enabled:hover,.venues button:enabled:hover{background:#eee7f7}
 #venue-note{font-size:.76rem;line-height:1.5;color:#6d6771;margin-top:8px}
@@ -111,7 +111,7 @@ legend,#demo-field label{font-size:.8rem;font-weight:750;margin:0 0 7px;padding:
 .step-number{position:relative;z-index:1;background:#f4f2f5;border:1px solid #d2cbd7;color:#776e80;border-radius:5px;width:26px;height:25px;display:grid;place-items:center;font:800 .8rem var(--mono)}
 #stages .current .step-number{color:#523b72;background:#e8dafa;border-color:#8b6aaa}
 #stages .passed .step-number{color:#35694c;background:#d9efdb;border-color:#8eb79a}
-#stages b{display:block;font-size:.87rem;line-height:1.4}#stages small{font:.75rem/1.2 var(--mono);color:#77717a;display:block}
+#stages b{display:block;font-size:.87rem;line-height:1.4}#stages small{text-wrap:balance;font:.75rem/1.2 var(--mono);color:#77717a;display:block}
 .journal{margin-top:24px;padding:15px 20px}
 .log-head{display:flex;align-items:center;justify-content:space-between}
 #log-count{font:.8rem var(--mono);color:#706774}
@@ -142,4 +142,10 @@ dialog .sources{font-size:.8rem}a{color:#694e8d}
   .crowded .symbol .full-label{display:none}
   .crowded .short-label{display:inline}
   .crowded .symbol .score-label{width:100%;min-height:47px;justify-content:flex-start;line-height:1.1;font-size:.68rem;letter-spacing:-.06em}
+}
+@media(max-width:360px){
+  .brand{font-size:.98rem;gap:4px}
+  .brand svg{width:24px;height:24px}
+  .intro h1{font-size:1.7rem}
+  .title-star{margin-left:5px}
 }

@@ -11,14 +11,24 @@
 
   let mode = "random", randomVenue = "SODA", venue, round, step, scores, honorIndex, busy = false;
   let audio, sound = false;
-  const symbols = {
-    SODA: ["reject", "note", "pencil", "paper", "trophy"],
-    AAAI: ["reject", "reject", "reject", "note", "note", "pencil", "paper", "paper", "trophy", "goldTrophy"]
+  const venues = {
+    SODA: {
+      symbols: ["reject", "note", "pencil", "paper", "trophy"],
+      preview: [4,3,5], note: "査読者 3 人 ／ 5 段階評価", special: "Best Paper"
+    },
+    AAAI: {
+      symbols: ["reject", "reject", "reject", "note", "note", "pencil", "paper", "paper", "trophy", "goldTrophy"],
+      preview: [7,6], note: "2 段階査読 ／ 10 段階評価", special: "Oral / Poster / Award"
+    },
+    ICLR: {
+      symbols: ["reject", "note", "paper", "trophy"],
+      preview: [3,2,4], note: "査読者 3〜5 人 ／ 4 段階評価", special: "Poster / Spotlight / Oral / Award"
+    }
   };
   function tracker(active, done = false) {
     const stages = [
       ["査読", "Review"], ["反論・再評価", "Rebuttal"], ["採否判定", "Decision"],
-      ["特別審査", venue === "SODA" ? "Best Paper" : "Oral / Poster / Award"]
+      ["特別審査", venues[venue].special]
     ];
     $("stages").replaceChildren(...stages.map(([ja, en], i) => {
       const li = document.createElement("li");
@@ -45,7 +55,7 @@
     $("log-count").textContent = $("log").children.length + " 件";
   }
   function cell(value) {
-    const label = ReviewGame.labels[venue][value-1], picture = symbols[venue][value-1];
+    const label = ReviewGame.labels[venue][value-1], picture = venues[venue].symbols[value-1];
     const compact = label.replace("Borderline ", "BL ").replace("Quality", "Qual.");
     const caption = compact === label ? label :
       '<span class="full-label">'+label+'</span><span class="short-label" aria-hidden="true">'+compact+'</span>';
@@ -98,8 +108,8 @@
       const drum = document.createElement("div");
       drum.className = "drum";
       drum.setAttribute("aria-hidden", "true");
-      const pictures = [...new Set(symbols[venue])];
-      const destination = pictures.indexOf(symbols[venue][value-1]);
+      const pictures = [...new Set(venues[venue].symbols)];
+      const destination = pictures.indexOf(venues[venue].symbols[value-1]);
       drum.append(landing);
       for (let i = 1; i <= 8 + order * 2; i++) {
         const face = document.createElement("div");
@@ -140,6 +150,7 @@
     bestPaper: {title: "Best Paper!", art: "goldTrophy", theme: "gold", notes: [523, 659, 784, 1047]},
     outstanding: {title: "Outstanding Paper!", art: "goldTrophy", theme: "gold", notes: [587, 740, 880, 1175, 1480]},
     oral: {title: "Oral Presentation!", art: "mic", theme: "stage", notes: [587, 740, 880, 1175]},
+    spotlight: {title: "Spotlight!", art: "spark", theme: "stage", notes: [523, 784, 1047, 1319]},
     notSelected: {title: "Not Selected", art: "paper", theme: "quiet", notes: [392]},
     poster: {title: "Poster Presentation", art: "paper", theme: "mint", notes: [523, 659]},
     pending: {title: "Oral Pending", art: "note", theme: "quiet", notes: [392]}
@@ -160,14 +171,14 @@
     round = null;
     step = "ready";
     honorIndex = 0;
-    scores = venue === "AAAI" ? [7,6] : [4,3,5];
-    $("venue-tag").textContent = venue + (mode === "demo" ? " 2027 · DEMO" : "");
+    scores = venues[venue].preview;
+    $("venue-tag").textContent = mode === "demo" ? venue + " 2027 · DEMO" : venue === "ICLR" ? "ICLR 2027" : venue;
     all("[data-mode]").forEach(b => b.setAttribute("aria-pressed",String(b.dataset.mode === mode)));
     all("[data-venue]").forEach(b => b.setAttribute("aria-pressed",String(b.dataset.venue === venue)));
     $("conferences").hidden = mode === "demo";
     $("demo-field").hidden = mode !== "demo";
     $("paper-title").textContent = ReviewGame.demos[Number($("demo").value)].title;
-    $("venue-note").textContent = venue === "AAAI" ? "2 段階査読 ／ 10 段階評価" : "査読者 3 人 ／ 5 段階評価";
+    $("venue-note").textContent = venues[venue].note;
     $("log").replaceChildren();
     $("empty-log").hidden = false;
     $("log-count").textContent = "0 件";
@@ -230,7 +241,7 @@
     record("特別審査",message);
     tracker(3,finished);
     const title = venue === "SODA" ? "BEST PAPER" : kind === "outstanding" ? "OUTSTANDING PAPER AWARD" : "PRESENTATION";
-    const nextAction = venue === "AAAI" ? "論文賞の結果を見る" : "選考結果を見る";
+    const nextAction = venue === "SODA" ? "選考結果を見る" : "論文賞の結果を見る";
     setScreen(title, message, finished ? "もう一度プレイ" : nextAction, finished ? "FINISHED" : "AWARD");
     await announce(kind, message);
   }

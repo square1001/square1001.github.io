@@ -40,7 +40,14 @@
     <aside>
       <section class="card settings"><h2><span class="tile purple" data-icon="settings"></span>プレイ設定</h2>
         <fieldset><legend>プレイモード</legend><div class="segments"><button data-mode="random" aria-pressed="true"><span data-icon="dice"></span>ランダム</button><button data-mode="demo" aria-pressed="false"><span data-icon="film"></span>デモプレイ</button></div></fieldset>
-        <fieldset id="conferences"><legend>国際会議</legend><div class="venues"><button data-venue="SODA" aria-pressed="true"><span class="radio-dot"></span>SODA</button><button data-venue="AAAI" aria-pressed="false"><span class="radio-dot"></span>AAAI</button></div></fieldset>
+        <fieldset id="conferences">
+          <legend>国際会議</legend>
+          <div class="venues">
+            <button data-venue="SODA" aria-pressed="true"><span class="radio-dot"></span>SODA</button>
+            <button data-venue="AAAI" aria-pressed="false"><span class="radio-dot"></span>AAAI</button>
+            <button data-venue="ICLR" aria-pressed="false"><span class="radio-dot"></span>ICLR</button>
+          </div>
+        </fieldset>
         <div id="demo-field" hidden><label for="demo">再現する論文</label><select id="demo"></select><p id="paper-title"></p></div>
         <p id="venue-note"></p>
       </section>
@@ -52,8 +59,13 @@
 <dialog id="guide"><div class="dialog-head"><h2>遊び方</h2><button id="close" aria-label="閉じる">×</button></div>
   <p>会議を選んで「査読スタート」を押します。各リールが査読者ひとりを表します。絵柄が回転し、止まったリールから順に点数と評価が表示されます。</p>
   <p>ボタンで次の段階へ進みます。反論（Rebuttal）後の点数は多くが据え置きです。変わるときは通常 1 点ですが、まれに 2 点以上、上下することもあります。AAAI では最初の 2 人の評価で Phase 1 を通過すると、追加の査読者が参加します。AAAI で採択されると Oral か Poster が決まり、高い評価を得た論文には Outstanding Paper Award の可能性もあります。</p>
+  <p>ICLR 2027 では 3〜5 人が 4 段階で評価します。採択後は Poster、Spotlight、Oral のいずれかに決まり、論文賞を受賞することもあります。</p>
   <p>「デモプレイ」では 4 本の論文の経過を再現できます。設定を切り替えると、新しいプレイが始まります。</p>
-  <h3>抽選モデルについて</h3><p>ランダムの点数には、論文に共通する評価と査読者ごとのばらつきがあります。SODA の分布と採否は、仕様にある 2027 年のスコア例を目安にしています。AAAI は反論で点数が変わりやすく、9 点はまれで、10 点はさらにまれです。反論後の平均が 5.7 点で採択確率は約半分です。確率はゲーム用の推定値です。</p>
+  <h3>抽選モデルについて</h3>
+  <p>各会議の確率モデルで、論文の評価と査読者ごとの意見の違いを再現します。反論への反応も論文ごとに異なります。</p>
+  <p>SODA は反論後も点数が変わりにくく、AAAI は点数が動きやすい設定です。AAAI は最終平均 5.7 点で採択確率が約半分になります。</p>
+  <p>ICLR は 2027 年の公開集計を参考に、論文を 6 種類に分けて初回と最終の点数を生成します。採否には平均点のほか、3 点以上を付けた人数の割合や意見のばらつきも影響します。各会議の確率はゲーム用の推定値です。</p>
+  <p class="sources">ICLR 2027　<a href="https://dipta007.github.io/iclr-2027-rebuttal-radar/findings.html" target="_blank" rel="noreferrer">Rebuttal Radar</a> · <a href="https://winfredtai.github.io/iclr2027-score-stats/accept.html" target="_blank" rel="noreferrer">スコア別の採択率</a></p>
   <p class="sources">参考資料　<a href="https://aaai.org/conference/aaai/aaai-27/review-process/" target="_blank" rel="noreferrer">AAAI-27 査読手順</a> · <a href="https://www.reddit.com/r/MachineLearning/comments/1y90cix/aaai_2027_decisions_d/" target="_blank" rel="noreferrer">AAAI-27 査読体験談</a> · <a href="https://aaai.org/about-aaai/aaai-awards/aaai-conference-paper-awards-and-recognition/" target="_blank" rel="noreferrer">AAAI 論文賞</a></p>
 </dialog>
 </body></html>

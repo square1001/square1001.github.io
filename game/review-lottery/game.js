@@ -11,48 +11,101 @@
 
   let mode = "random", randomVenue = "SODA", venue, round, step, scores, honorIndex, busy = false;
   let audio, sound = false;
+
+  // Keep both translations on each live label, including past log entries.
+  // A language change never restarts a spin or draws another result.
+  const language = () => document.documentElement.lang;
+  function write(el, text) {
+    if (typeof text === "string") {
+      delete el.dataset.ja;
+      delete el.dataset.en;
+      el.textContent = text;
+      return;
+    }
+    [el.dataset.ja, el.dataset.en] = text;
+    el.textContent = el.dataset[language()];
+  }
+  function soundLabel() {
+    const en = language() === "en";
+    const button = $("sound");
+    button.title = button.disabled ? (en ? "Sound is unavailable" : "この環境は効果音に対応していません")
+      : en ? (sound ? "Mute sound" : "Enable sound") : (sound ? "効果音をオフにする" : "効果音をオンにする");
+    button.setAttribute("aria-label", button.title);
+  }
+  function reviewerLabel(reel, i) {
+    reel.setAttribute("aria-label", (language() === "en" ? "Reviewer " : "査読者 ") + (i+1));
+  }
+  function setLanguage() {
+    const en = location.hash === "#en";
+    document.documentElement.lang = en ? "en" : "ja";
+    const link = $("language");
+    link.lang = link.hreflang = en ? "ja" : "en";
+    link.href = "#" + link.lang;
+    link.textContent = en ? "日本語" : "English";
+    all("[data-en]").forEach(el => {
+      el.dataset.ja ??= el.textContent;
+      el.textContent = el.dataset[language()];
+    });
+    $("machine").setAttribute("aria-label", en ? "Peer review slot machine" : "査読スロットマシン");
+    $("close").setAttribute("aria-label", en ? "Close" : "閉じる");
+    all(".reel").forEach(reviewerLabel);
+    soundLabel();
+  }
+  window.addEventListener("hashchange", setLanguage);
+  setLanguage();
+
   const venues = {
     SODA: {
       symbols: ["reject", "note", "pencil", "paper", "trophy"],
-      preview: [4,3,5], note: "査読者 3 人 ／ 5 段階評価", special: "Best Paper"
+      preview: [4,3,5], note: ["査読者 3 人 ／ 5 段階評価", "3 reviewers · 5-point scale"], special: "Best Paper"
     },
     AAAI: {
       symbols: ["reject", "reject", "reject", "note", "note", "pencil", "paper", "paper", "trophy", "goldTrophy"],
-      preview: [7,6], note: "2 段階査読 ／ 10 段階評価", special: "Oral / Poster / Award"
+      preview: [7,6], note: ["2 段階査読 ／ 10 段階評価", "2 phases · 10-point scale"], special: "Oral / Poster / Award"
     },
     ICLR: {
       symbols: ["reject", "note", "paper", "trophy"],
-      preview: [3,2,4], note: "査読者 3〜5 人 ／ 4 段階評価", special: "Poster / Spotlight / Oral / Award"
+      preview: [3,2,4], note: ["査読者 3〜5 人 ／ 4 段階評価", "3–5 reviewers · 4-point scale"], special: "Poster / Spotlight / Oral / Award"
     }
   };
   function tracker(active, done = false) {
     const stages = [
-      ["査読", "Review"], ["反論・再評価", "Rebuttal"], ["採否判定", "Decision"],
-      ["特別審査", venues[venue].special]
+      [["査読", "Review"], ["Review", "Initial scores"]],
+      [["反論・再評価", "Rebuttal"], ["Rebuttal", "Score updates"]],
+      [["採否判定", "Decision"], ["Decision", "Accept or reject"]],
+      [["特別審査", venue === "SODA" ? "Awards" : "Presentation & awards"], venues[venue].special]
     ];
-    $("stages").replaceChildren(...stages.map(([ja, en], i) => {
+    $("stages").replaceChildren(...stages.map(([title, detail], i) => {
       const li = document.createElement("li");
       const passed = i < active || (done && i === active);
       li.className = passed ? "passed" : i === active ? "current" : "";
       if (i === active) li.setAttribute("aria-current","step");
-      li.innerHTML = '<span class="step-number">'+(passed ? "✓" : String(i+1).padStart(2,"0"))+'</span><div><b>'+ja+'</b><small>'+en+'</small></div>';
+      li.innerHTML = '<span class="step-number">'+(passed ? "✓" : String(i+1).padStart(2,"0"))+'</span><div><b></b><small></small></div>';
+      write(li.querySelector("b"), title);
+      write(li.querySelector("small"), detail);
       return li;
     }));
   }
   function setScreen(title, message, button, status) {
     $("readout-title").textContent = title;
-    $("readout-sub").textContent = message;
-    $("action-text").textContent = button;
+    write($("readout-sub"), message);
+    write($("action-text"), button);
     $("lamp-text").textContent = status;
     $("lamp").classList.toggle("active", status !== "STANDBY");
   }
+  function logCount() {
+    const count = $("log").children.length;
+    write($("log-count"), [count + " 件", count + (count === 1 ? " entry" : " entries")]);
+  }
   function record(title, message) {
     const li = document.createElement("li"), name = document.createElement("b");
-    name.textContent = title;
-    li.append(name, document.createTextNode(message));
+    const detail = document.createElement("span");
+    write(name, title);
+    write(detail, message);
+    li.append(name, detail);
     $("log").prepend(li);
     $("empty-log").hidden = true;
-    $("log-count").textContent = $("log").children.length + " 件";
+    logCount();
   }
   function cell(value) {
     const label = ReviewGame.labels[venue][value-1], picture = venues[venue].symbols[value-1];
@@ -78,7 +131,7 @@
       const reel = document.createElement("div");
       reel.className = "reel";
       reel.setAttribute("role", "group");
-      reel.setAttribute("aria-label", "査読者 " + (i+1));
+      reviewerLabel(reel, i);
       reel.append(cell(score));
       return reel;
     }));
@@ -158,7 +211,7 @@
   async function announce(kind, detail) {
     const event = events[kind], panel = $("announcement");
     $("announcement-title").textContent = event.title;
-    $("announcement-detail").textContent = detail;
+    write($("announcement-detail"), detail);
     $("announcement-art").innerHTML = pixels(event.art);
     panel.className = "event-" + event.theme;
     panel.hidden = false;
@@ -178,71 +231,82 @@
     $("conferences").hidden = mode === "demo";
     $("demo-field").hidden = mode !== "demo";
     $("paper-title").textContent = ReviewGame.demos[Number($("demo").value)].title;
-    $("venue-note").textContent = venues[venue].note;
+    write($("venue-note"), venues[venue].note);
     $("log").replaceChildren();
     $("empty-log").hidden = false;
-    $("log-count").textContent = "0 件";
+    logCount();
     board(scores);
     tracker(0);
-    setScreen("READY TO REVIEW","スタートを押して査読を始めよう","査読スタート","STANDBY");
+    setScreen("READY TO REVIEW", ["スタートを押して査読を始めよう", "Spin to reveal your scores."],
+      ["査読スタート", "Start review"], "STANDBY");
   }
+  const playAgain = ["もう一度プレイ", "Play again"];
   async function review(additional) {
     if (!additional) round = mode === "demo" ? ReviewGame.demos[Number($("demo").value)] : ReviewGame.draw(venue);
     const first = venue === "AAAI" && !additional;
     const phase = first ? "Phase 1" : additional ? "Phase 2" : "Review";
     const target = first ? round.initial.slice(0,2) : round.initial;
-    setScreen("UNDER REVIEW",phase + " の査読中…","査読中…","REVIEWING");
+    setScreen("UNDER REVIEW", [phase + " の査読中…", "Reviewers are scoring your paper…"],
+      ["査読中…", "Reviewing…"], "REVIEWING");
     await spin(target, additional ? 2 : 0);
     const sequence = scores.join(" · ");
-    record(phase, "査読スコア　" + sequence);
+    record(phase, ["査読スコア　" + sequence, "Scores " + sequence]);
     if (first && round.phase1Reject) {
       record("Decision", "Phase 1 Reject");
       step = "end";
       tracker(0,true);
-      setScreen("PHASE 1 REJECT","初回査読で不採択が決まりました。","もう一度プレイ","FINISHED");
-      await announce("earlyReject", "Phase 1　" + sequence);
+      setScreen("PHASE 1 REJECT", ["初回査読で不採択が決まりました。", "Your paper was rejected in the first round."], playAgain, "FINISHED");
+      await announce("earlyReject", ["Phase 1　" + sequence, "Phase 1 scores " + sequence]);
     } else if (first) {
       step = "additional";
-      setScreen("PHASE 1 PASSED",sequence + "　追加の査読に進みます。","Phase 2 の査読へ","PHASE 1");
+      setScreen("PHASE 1 PASSED", [sequence + "　追加の査読に進みます。", sequence + " — More reviewers will join in Phase 2."],
+        ["Phase 2 の査読へ", "Start Phase 2"], "PHASE 1");
     } else {
       step = "rebuttal";
-      setScreen("REVIEWS RECEIVED",sequence + "　初回スコアがそろいました。","Rebuttal に進む","REVIEWED");
+      setScreen("REVIEWS RECEIVED", [sequence + "　初回スコアがそろいました。", "Initial scores " + sequence],
+        ["Rebuttal に進む", "Start rebuttal"], "REVIEWED");
     }
   }
   async function rebuttal() {
     tracker(1);
-    setScreen("REBUTTAL","査読者が反論を確認しています。","再評価中…","REBUTTAL");
-    await announce("rebuttal", "反論・再評価");
-    const changes = round.final.flatMap((s,i) => s === scores[i] ? [] : ["R"+(i+1)+"　"+scores[i]+" → "+s]);
+    setScreen("REBUTTAL", ["査読者が反論を確認しています。", "Reviewers are reading your response."],
+      ["再評価中…", "Reassessing…"], "REBUTTAL");
+    await announce("rebuttal", ["反論・再評価", "Reviewers reconsider their scores"]);
+    const changes = round.final.flatMap((s,i) => s === scores[i] ? [] : ["R"+(i+1)+" "+scores[i]+" → "+s]);
     scores = [...round.final];
     board(scores);
     scores.forEach((score,i) => {
       if (score !== round.initial[i]) $("reels").children[i].classList.add("updated");
     });
-    const message = changes.length ? changes.join(" ／ ") : "全員のスコアが据え置かれました。";
+    const message = changes.length ? changes.join(" / ") : ["全員のスコアが据え置かれました。", "All scores stayed the same."];
     record("Rebuttal",message);
     step = "decision";
-    setScreen("REBUTTAL COMPLETE",message,"採否を確認","REBUTTAL");
+    setScreen("REBUTTAL COMPLETE", message, ["採否を確認", "Reveal decision"], "REBUTTAL");
   }
   async function decision() {
     const text = round.accepted ? "Accept" : "Reject";
     const special = Boolean(round.accepted && round.honors?.length);
-    record("Decision", text + "　最終スコア　" + scores.join(" · "));
+    const sequence = scores.join(" · ");
+    const finalScores = ["最終スコア　" + sequence, "Final scores " + sequence];
+    record("Decision", [text + "　" + finalScores[0], text + " · " + finalScores[1]]);
     step = special ? "honors" : "end";
     tracker(2,!special);
-    setScreen(text.toUpperCase(), round.accepted ? "おめでとうございます！ 論文が採択されました。" : "今回の論文は不採択となりました。",
-      special ? "特別審査へ" : "もう一度プレイ",special ? "DECISION" : "FINISHED");
-    await announce(round.accepted ? "accept" : "reject", "最終スコア　" + scores.join(" · "));
+    const message = round.accepted ? ["おめでとうございます！ 論文が採択されました。", "Congratulations! Your paper was accepted."]
+      : ["今回の論文は不採択となりました。", "Your paper was rejected this time."];
+    const next = ["特別審査へ", venue === "SODA" ? "Best Paper selection" : "Reveal presentation"];
+    setScreen(text.toUpperCase(), message, special ? next : playAgain, special ? "DECISION" : "FINISHED");
+    await announce(round.accepted ? "accept" : "reject", finalScores);
   }
   async function honors() {
-    const {kind, message} = round.honors[honorIndex++];
+    const event = round.honors[honorIndex++];
+    const kind = event.kind, message = [event.message, event.messageEn];
     const finished = honorIndex === round.honors.length;
     step = finished ? "end" : "honors";
-    record("特別審査",message);
+    record(["特別審査", venue === "SODA" || kind === "outstanding" ? "Award" : "Format"], message);
     tracker(3,finished);
     const title = venue === "SODA" ? "BEST PAPER" : kind === "outstanding" ? "OUTSTANDING PAPER AWARD" : "PRESENTATION";
-    const nextAction = venue === "SODA" ? "選考結果を見る" : "論文賞の結果を見る";
-    setScreen(title, message, finished ? "もう一度プレイ" : nextAction, finished ? "FINISHED" : "AWARD");
+    const nextAction = [venue === "SODA" ? "選考結果を見る" : "論文賞の結果を見る", "Reveal award result"];
+    setScreen(title, message, finished ? playAgain : nextAction, finished ? "FINISHED" : "AWARD");
     await announce(kind, message);
   }
   $("advance").addEventListener("click", async () => {
@@ -269,11 +333,10 @@
   }};
   $("sound").onclick = async () => {
     const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) { $("sound").disabled = true; $("sound").title = "この環境は効果音に対応していません"; return; }
+    if (!Audio) { $("sound").disabled = true; soundLabel(); return; }
     sound = !sound;
     $("sound").setAttribute("aria-pressed",String(sound));
-    $("sound").title = sound ? "効果音をオフにする" : "効果音をオンにする";
-    $("sound").setAttribute("aria-label",$("sound").title);
+    soundLabel();
     $("sound").innerHTML = icon(sound ? "sound" : "mute");
     if (sound) { audio ||= new Audio(); await audio.resume(); tone(520); }
   };

@@ -13,13 +13,17 @@
 <body>
 <header class="top"><div class="top-inner">
   <div class="brand"><span data-art="cabinet"></span>Review Lottery</div>
-  <div class="tools"><button id="sound" aria-label="効果音をオンにする" aria-pressed="false" title="効果音をオンにする"><span data-icon="mute"></span></button><button id="help"><span data-icon="help"></span>遊び方</button></div>
+  <div class="tools">
+    <button id="sound" aria-label="効果音をオンにする" aria-pressed="false" title="効果音をオンにする"><span data-icon="mute"></span></button>
+    <button id="help"><span data-icon="help"></span><span data-en="How to play">遊び方</span></button>
+    <a id="language" href="#en" lang="en" hreflang="en">English</a>
+  </div>
 </div></header>
 <main>
   <div class="intro"><div><h1 lang="en">Review Lottery<span class="title-star" aria-hidden="true">✦</span></h1>
-  <p>リールを回して、あなたの論文の査読結果を見届けよう。</p></div></div>
+  <p data-en="Spin the reels to find out if your paper gets accepted.">リールを回して、あなたの論文の査読結果を見届けよう。</p></div></div>
   <div class="layout">
-    <section class="machine" aria-label="査読スロットマシン">
+    <section class="machine" id="machine" aria-label="査読スロットマシン">
       <div class="marquee"><span class="wing" aria-hidden="true"></span><span class="spark" data-art="spark"></span><h2 id="machine-name" aria-label="Review Lottery">Review Lottery</h2><span class="spark" data-art="spark"></span><span class="wing right" aria-hidden="true"></span></div>
       <div class="housing">
         <div class="instrument"><span class="venue-tag" id="venue-tag">SODA</span><span class="instrument-line"></span><span class="lamp" id="lamp"></span><span id="lamp-text">STANDBY</span></div>
@@ -38,34 +42,35 @@
       <div class="base" aria-hidden="true"><i></i><span></span><i></i></div>
     </section>
     <aside>
-      <section class="card settings"><h2><span class="tile purple" data-icon="settings"></span>プレイ設定</h2>
-        <fieldset><legend>プレイモード</legend><div class="segments"><button data-mode="random" aria-pressed="true"><span data-icon="dice"></span>ランダム</button><button data-mode="demo" aria-pressed="false"><span data-icon="film"></span>デモプレイ</button></div></fieldset>
+      <section class="card settings"><h2><span class="tile purple" data-icon="settings"></span><span data-en="Game settings">プレイ設定</span></h2>
+        <fieldset><legend data-en="Mode">プレイモード</legend><div class="segments"><button data-mode="random" aria-pressed="true"><span data-icon="dice"></span><span data-en="Random">ランダム</span></button><button data-mode="demo" aria-pressed="false"><span data-icon="film"></span><span data-en="Demo">デモプレイ</span></button></div></fieldset>
         <fieldset id="conferences">
-          <legend>国際会議</legend>
+          <legend data-en="Conference">国際会議</legend>
           <div class="venues">
             <button data-venue="SODA" aria-pressed="true"><span class="radio-dot"></span>SODA</button>
             <button data-venue="AAAI" aria-pressed="false"><span class="radio-dot"></span>AAAI</button>
             <button data-venue="ICLR" aria-pressed="false"><span class="radio-dot"></span>ICLR</button>
           </div>
         </fieldset>
-        <div id="demo-field" hidden><label for="demo">再現する論文</label><select id="demo"></select><p id="paper-title"></p></div>
+        <div id="demo-field" hidden><label for="demo" data-en="Choose a paper">再現する論文</label><select id="demo"></select><p id="paper-title"></p></div>
         <p id="venue-note"></p>
       </section>
-      <section class="card progress"><h2><span class="tile mint" data-icon="route"></span>査読の進行</h2><ol id="stages"></ol></section>
+      <section class="card progress"><h2><span class="tile mint" data-icon="route"></span><span data-en="Review progress">査読の進行</span></h2><ol id="stages"></ol></section>
     </aside>
   </div>
-  <section class="card journal"><div class="log-head"><h2><span class="tile sand" data-icon="log"></span>査読ログ</h2><span id="log-count">0 件</span></div><ol id="log"></ol><p id="empty-log">査読を始めると、スコアと判定がここに記録されます。</p></section>
+  <section class="card journal"><div class="log-head"><h2><span class="tile sand" data-icon="log"></span><span data-en="Review log">査読ログ</span></h2><span id="log-count">0 件</span></div><ol id="log"></ol><p id="empty-log" data-en="Your review scores and the decision will appear here.">査読を始めると、スコアと判定がここに記録されます。</p></section>
 </main>
-<dialog id="guide"><div class="dialog-head"><h2>遊び方</h2><button id="close" aria-label="閉じる">×</button></div>
-  <p>会議を選んで「査読スタート」を押します。各リールが査読者ひとりを表します。絵柄が回転し、止まったリールから順に点数と評価が表示されます。</p>
-  <p>ボタンで次の段階へ進みます。反論（Rebuttal）後の点数は多くが据え置きです。変わるときは通常 1 点ですが、まれに 2 点以上、上下することもあります。AAAI では最初の 2 人の評価で Phase 1 を通過すると、追加の査読者が参加します。AAAI で採択されると Oral か Poster が決まり、高い評価を得た論文には Outstanding Paper Award の可能性もあります。</p>
-  <p>ICLR 2027 では 3〜5 人が 4 段階で評価します。採択後は Poster、Spotlight、Oral のいずれかに決まり、論文賞を受賞することもあります。</p>
-  <p>「デモプレイ」では 4 本の論文の経過を再現できます。設定を切り替えると、新しいプレイが始まります。</p>
-  <h3>抽選モデルについて</h3>
-  <p>各会議の確率モデルで、論文の評価と査読者ごとの意見の違いを再現します。反論への反応も論文ごとに異なります。</p>
-  <p>SODA は反論後も点数が変わりにくく、AAAI は点数が動きやすい設定です。AAAI は最終平均 5.7 点で採択確率が約半分になります。</p>
-  <p>ICLR は 2027 年の公開集計を参考に、論文を 6 種類に分けて初回と最終の点数を生成します。採否には平均点のほか、3 点以上を付けた人数の割合や意見のばらつきも影響します。各会議の確率はゲーム用の推定値です。</p>
-  <p class="sources">ICLR 2027　<a href="https://dipta007.github.io/iclr-2027-rebuttal-radar/findings.html" target="_blank" rel="noreferrer">Rebuttal Radar</a> · <a href="https://winfredtai.github.io/iclr2027-score-stats/accept.html" target="_blank" rel="noreferrer">スコア別の採択率</a></p>
-  <p class="sources">参考資料　<a href="https://aaai.org/conference/aaai/aaai-27/review-process/" target="_blank" rel="noreferrer">AAAI-27 査読手順</a> · <a href="https://www.reddit.com/r/MachineLearning/comments/1y90cix/aaai_2027_decisions_d/" target="_blank" rel="noreferrer">AAAI-27 査読体験談</a> · <a href="https://aaai.org/about-aaai/aaai-awards/aaai-conference-paper-awards-and-recognition/" target="_blank" rel="noreferrer">AAAI 論文賞</a></p>
+<dialog id="guide" aria-labelledby="guide-title"><div class="dialog-head"><h2 id="guide-title" data-en="How to play">遊び方</h2><button id="close" aria-label="閉じる">×</button></div>
+  <p data-en="Choose a conference and press “Start review”. Each reel represents one reviewer. As the reels stop, each one reveals a score and a rating.">会議を選んで「査読スタート」を押します。各リールが査読者ひとりを表します。絵柄が回転し、止まったリールから順に点数と評価が表示されます。</p>
+  <p data-en="Press the button below the reels to advance. After the rebuttal, most reviewers keep their scores. Changes are usually one point, but scores can occasionally rise or fall by two or more points.">ボタンで次の段階へ進みます。反論（Rebuttal）後の点数は多くが据え置きです。変わるときは通常 1 点ですが、まれに 2 点以上、上下することもあります。</p>
+  <p data-en="At SODA, all accepted papers get an oral presentation. Some are shortlisted for Best Paper. At AAAI, two reviewers decide whether a paper advances to a second round with more reviewers. Accepted papers receive an oral or poster presentation and may win an Outstanding Paper Award.">SODA の採択論文はすべて口頭発表で、Best Paper 候補に選ばれることもあります。AAAI では最初の 2 人の評価で Phase 1 を通過すると、追加の査読者が参加します。AAAI で採択されると Oral か Poster が決まり、高い評価を得た論文には Outstanding Paper Award の可能性もあります。</p>
+  <p data-en="At ICLR 2027, three to five reviewers use a four-point scale. Accepted papers receive a poster, spotlight or oral presentation and may also win an award.">ICLR 2027 では 3〜5 人が 4 段階で評価します。採択後は Poster、Spotlight、Oral のいずれかに決まり、論文賞を受賞することもあります。</p>
+  <p data-en="Choose Demo to replay the reviews of four papers. Changing the mode, conference or paper starts a new round.">「デモプレイ」では 4 本の論文の経過を再現できます。設定を切り替えると、新しいプレイが始まります。</p>
+  <h3 data-en="How the simulation works">抽選モデルについて</h3>
+  <p data-en="Each conference has its own probability model. Reviewers may disagree on the same paper, and the impact of a rebuttal varies from paper to paper.">各会議の確率モデルで、論文の評価と査読者ごとの意見の違いを再現します。反論への反応も論文ごとに異なります。</p>
+  <p data-en="Reviewers change their scores less often at SODA than at AAAI. At AAAI, a final average of 5.7 gives a paper about a 50% chance of acceptance.">SODA は反論後も点数が変わりにくく、AAAI は点数が動きやすい設定です。AAAI は最終平均 5.7 点で採択確率が約半分になります。</p>
+  <p data-en="The ICLR model uses six paper profiles to generate initial and final scores, based on public statistics from 2027. The decision depends on the average score, the share of scores of 3 or higher, and how much reviewers disagree. All probabilities are estimates for this game.">ICLR は 2027 年の公開集計を参考に、論文を 6 種類に分けて初回と最終の点数を生成します。採否には平均点のほか、3 点以上を付けた人数の割合や意見のばらつきも影響します。各会議の確率はゲーム用の推定値です。</p>
+  <p class="sources">ICLR 2027　<a href="https://dipta007.github.io/iclr-2027-rebuttal-radar/findings.html" target="_blank" rel="noreferrer">Rebuttal Radar</a> · <a href="https://winfredtai.github.io/iclr2027-score-stats/accept.html" target="_blank" rel="noreferrer" data-en="Acceptance rates by score">スコア別の採択率</a></p>
+  <p class="sources"><span data-en="Sources">参考資料</span>　<a href="https://aaai.org/conference/aaai/aaai-27/review-process/" target="_blank" rel="noreferrer" data-en="AAAI-27 review process">AAAI-27 査読手順</a> · <a href="https://www.reddit.com/r/MachineLearning/comments/1y90cix/aaai_2027_decisions_d/" target="_blank" rel="noreferrer" data-en="AAAI-27 discussion">AAAI-27 査読体験談</a> · <a href="https://aaai.org/about-aaai/aaai-awards/aaai-conference-paper-awards-and-recognition/" target="_blank" rel="noreferrer" data-en="AAAI paper awards">AAAI 論文賞</a></p>
 </dialog>
 </body></html>

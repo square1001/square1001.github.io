@@ -10,16 +10,16 @@ const ReviewGame = (() => {
     ICLR: ["Clear Reject", "Weak Reject", "Weak Accept", "Clear Accept"]
   };
   const honors = {
-    nominee: {kind: "nominee", message: "Best Paper 候補にノミネート"},
-    finalist: {kind: "nominee", message: "Best Paper 候補 10 件にノミネート"},
-    bestPaper: {kind: "bestPaper", message: "Best Paper 受賞"},
-    notSelected: {kind: "notSelected", message: "Best Paper 選外"},
-    oral: {kind: "oral", message: "Oral Presentation に採択"},
-    spotlight: {kind: "spotlight", message: "Spotlight に選出"},
-    poster: {kind: "poster", message: "Poster Presentation に採択"},
-    outstanding: {kind: "outstanding", message: "AAAI Outstanding Paper Award 受賞"},
-    iclrAward: {kind: "outstanding", message: "ICLR Outstanding Paper Award 受賞"},
-    pending: {kind: "pending", message: "Oral の結果は未定"}
+    nominee: {kind: "nominee", message: "Best Paper 候補にノミネート", messageEn: "Your paper is on the Best Paper shortlist."},
+    finalist: {kind: "nominee", message: "Best Paper 候補 10 件にノミネート", messageEn: "Your paper is one of 10 Best Paper finalists."},
+    bestPaper: {kind: "bestPaper", message: "Best Paper 受賞", messageEn: "You won the Best Paper Award!"},
+    notSelected: {kind: "notSelected", message: "Best Paper 選外", messageEn: "Your paper did not win Best Paper."},
+    oral: {kind: "oral", message: "Oral Presentation に採択", messageEn: "Selected for an oral presentation."},
+    spotlight: {kind: "spotlight", message: "Spotlight に選出", messageEn: "Selected for a spotlight presentation."},
+    poster: {kind: "poster", message: "Poster Presentation に採択", messageEn: "Selected for a poster presentation."},
+    outstanding: {kind: "outstanding", message: "AAAI Outstanding Paper Award 受賞", messageEn: "You won the AAAI Outstanding Paper Award!"},
+    iclrAward: {kind: "outstanding", message: "ICLR Outstanding Paper Award 受賞", messageEn: "You won the ICLR Outstanding Paper Award!"},
+    pending: {kind: "pending", message: "Oral の結果は未定", messageEn: "The oral presentation decision is still pending."}
   };
   const demos = [
     { venue: "SODA", title: "The Balanced Four-Color Theorem", initial: [4, 3, 4], final: [4, 3, 4], accepted: true },
